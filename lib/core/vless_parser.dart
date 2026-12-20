@@ -69,7 +69,14 @@ class VlessParser {
         ? <String>[]
         : g('alpn').split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
-    final name = uri.fragment.trim().isEmpty ? '$address:${uri.port}' : uri.fragment.trim();
+    // Uri.fragment is not percent-decoded, so decode the server name ourselves.
+    String decodedFragment;
+    try {
+      decodedFragment = Uri.decodeComponent(uri.fragment).trim();
+    } catch (_) {
+      decodedFragment = uri.fragment.trim();
+    }
+    final name = decodedFragment.isEmpty ? '$address:${uri.port}' : decodedFragment;
 
     return VlessConfig(
       name: name,
